@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir:*)",
+      "Bash(python:*)",
+      "Read(//d/ComfyUI/models/checkpoints/**)",
+      "Read(//d/ComfyUI/user/default/workflows/**)",
+      "Read(//d/ComfyUI/output/**)",
+      "Bash(for f in D:/LoRA_Training/train_data/20_gufeng/*.txt)",
+      "Bash(do head -1 \"$f\")",
+      "Bash(done)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

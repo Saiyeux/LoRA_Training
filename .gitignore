@@ -1,0 +1,87 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+.ENV
+pip-log.txt
+pip-delete-this-directory.txt
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.log
+.pytest_cache/
+.hypothesis/
+.DS_Store
+
+# ===== Virtual Environment =====
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# ===== OS generated files =====
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ===== Training Outputs =====
+# Model outputs
+output/
+output_v1/
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+
+# Training logs
+logs/
+*.log
+
+# Training cache
+cache/
+
+# Training datasets (if not intended to be tracked)
+train_data/
+
+
+# ===== Local configuration files =====
+*.local
+.local
+*.bak
+
+# ===== Backup files =====
+*.backup
+config_gufeng_sdxl.json.backup
+
+# ===== ComfyUI/SD related =====
+*.safetensors.tmp
+*.ckpt.tmp
+
+
+# ===== Temporary files =====
+*.tmp
+*.temp
+*~
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db

@@ -1,0 +1,166 @@
+# LoRA 训练配置文件 - 古风风景 SDXL
+# 直接在 kohya_ss GUI 中加载此文件，无需手动调节其他选项
+
+# ============================================================
+# 模型和数据集配置
+# ============================================================
+
+[model_arguments]
+# 预训练模型路径 - 请根据实际路径修改
+pretrained_model_name_or_path = "D:/ComfyUI/models/checkpoints/SDXL/sd_xl_base_1.0.safetensors"
+# VAE 路径（可选，留空则使用模型内置）
+vae = "D:/ComfyUI/models/vae/sdxl_vae.safetensors"
+
+[dataset_arguments]
+# 训练数据集配置
+# 注意：数据集路径使用相对路径或绝对路径
+[[dataset_arguments.datasets]]
+resolution = 1024  # SDXL 标准分辨率
+batch_size = 2     # RTX 4090 推荐值
+
+  [[dataset_arguments.datasets.subsets]]
+  image_dir = "D:/LoRA_Training/train_data/20_gufeng"  # 数据集路径
+  num_repeats = 20  # 重复次数（也可以通过文件夹名 20_gufeng 指定）
+  caption_extension = ".txt"
+
+# ============================================================
+# 训练参数
+# ============================================================
+
+[training_arguments]
+# 输出配置
+output_dir = "D:/LoRA_Training/output"
+output_name = "gufeng_landscape_v1"
+logging_dir = "D:/LoRA_Training/logs"
+
+# 训练轮数和保存
+max_train_epochs = 20
+save_every_n_epochs = 1
+save_model_as = "safetensors"
+save_precision = "fp16"
+
+# 混合精度训练
+mixed_precision = "bf16"
+full_bf16 = false
+
+# 优化器
+optimizer_type = "AdamW8bit"
+# optimizer_args = []  # 使用默认值
+
+# 学习率配置
+learning_rate = 8e-5
+unet_lr = 8e-5
+text_encoder_lr = 4e-5
+
+# 学习率调度器
+lr_scheduler = "cosine"
+lr_warmup_steps = 0  # 或者设置为总步数的 10%: 340
+
+# ============================================================
+# LoRA 网络配置
+# ============================================================
+
+[network_arguments]
+# 网络类型
+network_module = "networks.lora"
+network_dim = 64      # Network Rank
+network_alpha = 32    # Network Alpha
+
+# 卷积层 LoRA（用于细节学习）
+conv_dim = 64
+conv_alpha = 32
+
+# ============================================================
+# 训练优化和正则化
+# ============================================================
+
+[training_arguments.advanced]
+# 梯度配置
+gradient_checkpointing = false  # RTX 4090 24GB 不需要
+gradient_accumulation_steps = 1
+
+# 缓存优化（强烈推荐）
+cache_latents = true
+cache_latents_to_disk = true
+cache_text_encoder_outputs = true
+
+# 训练稳定性
+min_snr_gamma = 5
+scale_weight_norms = 1.0
+
+# 防止过拟合
+network_dropout = 0.1
+
+# 噪声偏移
+noise_offset_type = "Multires"
+multires_noise_iterations = 8
+multires_noise_discount = 0.3
+
+# CLIP 配置
+clip_skip = 2
+
+# ============================================================
+# 数据加载
+# ============================================================
+
+[dataloader_arguments]
+# CPU 线程数（根据你的 CPU 核心数调整）
+num_workers = 8
+persistent_workers = true
+
+# Bucket 配置（支持不同分辨率图片）
+enable_bucket = true
+min_bucket_reso = 256
+max_bucket_reso = 2048
+bucket_reso_steps = 64
+
+# ============================================================
+# 测试图生成（可选）
+# ============================================================
+
+[sample_arguments]
+# 训练过程中生成测试图
+sample_every_n_epochs = 1
+sample_sampler = "euler_a"
+
+# 测试提示词
+[[sample_arguments.sample_prompts]]
+prompt = "gufeng, scenery, ancient chinese palace, red walls, golden roof, courtyard, masterpiece, best quality"
+negative_prompt = "modern, contemporary, western architecture, people, text, watermark, low quality, blurry"
+
+[[sample_arguments.sample_prompts]]
+prompt = "gufeng, scenery, traditional chinese garden, pavilion, pond, bridge, trees, serene, beautiful"
+negative_prompt = "modern, contemporary, people, text, watermark, low quality"
+
+[[sample_arguments.sample_prompts]]
+prompt = "gufeng, scenery, mountain landscape, temple, mist, sunrise, peaceful, atmospheric"
+negative_prompt = "modern, people, text, watermark, low quality, blurry"
+
+# ============================================================
+# 其他配置
+# ============================================================
+
+[other_arguments]
+# 随机种子（可选，用于复现）
+# seed = 42
+
+# 日志级别
+verbosity = "INFO"
+
+# xformers 优化（如果安装了）
+xformers = true
+
+# 保存训练状态（用于断点续训）
+save_state = true
+save_state_on_train_end = true
+
+# ============================================================
+# 预计训练信息
+# ============================================================
+
+# 数据集: 17 张图片 × 20 重复 = 340 样本/epoch
+# Batch size: 2
+# 每个 epoch 步数: 340 / 2 = 170 步
+# 总 epochs: 20
+# 总步数: 170 × 20 = 3,400 步
+# 预计时间: 2.5-3.5 小时 (RTX 4090, 2-4秒/步)
